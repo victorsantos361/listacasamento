@@ -18,8 +18,15 @@ svg{width:100%;display:block;border:4px solid #6b4718;outline:2px solid var(--br
 .n{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff22}.n button{width:56px;padding:4px;margin:3px}
 small{opacity:.85}.m{text-align:center}.f{text-align:center;font-size:34px;letter-spacing:4px}
 .ov{position:fixed;inset:0;background:#06161acc;display:flex;gap:22px;align-items:center;justify-content:center;z-index:9}
-.die{width:96px;height:96px;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(145deg,#fff,#d8ccb0);border-radius:20px;box-shadow:0 10px 0 #8a7a55,0 18px 30px #000a;animation:sh .16s infinite alternate}.die i{width:16px;height:16px;border-radius:50%;place-self:center}.die i.on{background:#7a1422;animation:none}@keyframes sh{from{transform:rotate(-9deg)}to{transform:rotate(9deg) translateY(-8px)}}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.tw{perspective:750px;margin:4px 0 -14px}.tb{transform:rotateX(34deg);transform-origin:50% 55%;transition:transform .7s}.tb svg{box-shadow:0 8px 0 #4a300c,0 14px 0 #2c1c06,0 30px 35px #000c}.flat .tw{margin:4px 0}.flat .tb{transform:none}button.z{margin-top:20px;font-size:15px;padding:6px}
+svg text{filter:drop-shadow(0 1.2px .4px #0007)}
+h1{text-shadow:0 1px #b8892f,0 2px #946c1f,0 3px #715112,0 4px #4f3609,0 10px 14px #000}
+.f span{display:inline-block;animation:fl 2s ease-in-out infinite alternate}.f span:nth-child(2){animation-delay:.4s}.f span:nth-child(3){animation-delay:.8s}@keyframes fl{to{transform:translateY(-9px) rotate(8deg)}}
+.c{animation:fp .8s;box-shadow:0 3px 0 var(--k),0 12px 18px #000a}@keyframes fp{from{transform:perspective(600px) rotateY(-100deg) translateY(-20px)}}.c b{filter:drop-shadow(0 5px 3px #0006)}
+.cw{perspective:600px;width:90px;height:90px}.cube{position:relative;width:90px;height:90px;transform-style:preserve-3d}.die{position:absolute;inset:0;padding:11px;display:grid;grid-template-columns:repeat(3,1fr);background:radial-gradient(circle at 30% 25%,#fff,#d6c8a6);border:1px solid #9c8b62;border-radius:14px;backface-visibility:hidden}.die i{width:16px;height:16px;border-radius:50%;place-self:center}.die i.on{animation:none;background:radial-gradient(circle at 60% 65%,#b52a3d,#4d0a15)}
+.tot{position:absolute;top:62%;font:40px Limelight,serif;color:var(--br)}
 </style></head><body><main id="a"></main>
 <script>
 const S=[['Lívia Rubra','💃','#d6334a'],['Major Brasa','🎖️','#e8a317'],['Dona Pérola','👵','#eeeeee'],['Chef Olívio','👨‍🍳','#3fa34d'],['Sr. Anil','🎩','#3d7be0'],['Dra. Violeta','👩‍⚕️','#9b59d0']];
@@ -34,13 +41,13 @@ const PRE='augusto-v1-',KEY2='augustoSala';
 let L=[],U={},SC={},seq=0,host=false,code='',peer,conn,cur={n:0},myId,myName='';
 try{myId=localStorage.augid||(localStorage.augid=Math.random().toString(36).slice(2))}catch(e){myId=Math.random().toString(36).slice(2)}
 const clean=t=>String(t||'').replace(/[<>&"']/g,'').trim().slice(0,14)||'Jogador';
-function draw(h,n){const y=scrollY,same=$.innerHTML.slice(0,40)==h.slice(0,40);cur={n};$.innerHTML=h;scrollTo(0,same?y:0)}
+let last='';function draw(h,n){if(h==last){cur={n};return}last=h;const y=scrollY,same=$.innerHTML.slice(0,40)==h.slice(0,40);cur={n};$.innerHTML=h;scrollTo(0,same?y:0)}
 function recv(d){if(d.h!=null)draw(d.h,d.n);if(d.d)rollAnim(...d.d,()=>{});if(d.x)sfx[d.x]()}
 function send(id,m){if(id==myId&&host)recv(m);else{const c=L.find(l=>l.id==id)?.c;if(c&&c.open)c.send(m)}}
 const all=m=>L.forEach(l=>send(l.id,m));
 function show(h,...f){acts=f;draw(h,0)}
 function act(id,n,i,v){const x=SC[id];if(x&&x.n==n&&x.f[i])x.f[i](v)}
-$.onclick=e=>{audio();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[i,v]=b.getAttribute('data-a').split(':');
+$.onclick=e=>{audio();if(e.target.closest('[data-z]')){document.body.classList.toggle('flat');return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[i,v]=b.getAttribute('data-a').split(':');
 if(cur.n==0)acts[i](v);else if(host)act(myId,cur.n,i,v);else if(conn&&conn.open)conn.send({a:i,v,n:cur.n})};
 const btn=(t,a,c='',dis)=>`<button class="${c}" data-a="${a}" ${dis?'disabled':''}>${t}</button>`;
 const card=i=>{const k=i<6?0:i<12?1:2;return `<div class="c t${k}"><small>${["Suspeito","Arma","Local"][k]}</small><b>${cards[i].i}</b>${cards[i].n}</div>`};
@@ -52,12 +59,15 @@ function tone(f,d,t=0,type='triangle',v=.18){const a=audio();if(!a)return;const 
 function knock(t,v,f=2200){const a=audio();if(!a)return;const n=a.sampleRate*.05|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**4;const o=a.createBufferSource(),q=a.createBiquadFilter(),g=a.createGain();o.buffer=b;q.type='bandpass';q.frequency.value=f;g.gain.value=v;o.connect(q).connect(g).connect(a.destination);o.start(a.currentTime+t)}
 const notas=(l,type,p=.13)=>l.forEach((f,i)=>tone(f,.35,i*p,type,type?.1:.18));
 const sfx={dados(){for(let i=0;i<16;i++)knock(i*.055+Math.random()*.03,1.6-i*.06,1400+Math.random()*2000);knock(.98,1.5,900);knock(1.08,.8,1100)},passo(){[0,.14,.28].forEach(t=>knock(t,1.2,500))},porta(){notas([110,104,98],'sawtooth',.2)},carta(){knock(0,.9,4000);knock(.08,.6,3000)},palpite(){notas([392,466,587])},erro(){notas([220,196,147],'sawtooth',.25)},vitoria(){notas([523,659,784,1047,784,1047])},vez(){notas([660,880])}};
-function die(n){const P=['4','08','048','0268','02468','023568'][n-1];return `<div class="die">${[0,1,2,3,4,5,6,7,8].map(i=>`<i class="${P.includes(i)?'on':''}"></i>`).join('')}</div>`}
-function rollAnim(a,b,done){const o=document.createElement('div');o.className='ov';document.body.append(o);sfx.dados();let k=0;const t=setInterval(()=>{o.innerHTML=die(1+rnd(6))+die(1+rnd(6));if(++k>11){clearInterval(t);o.innerHTML=die(a)+die(b);o.querySelectorAll('.die').forEach(x=>x.style.animation='none');setTimeout(()=>{o.remove();done()},900)}},85)}
+const FT=['rotateY(0deg)','rotateY(90deg)','rotateX(90deg)','rotateX(-90deg)','rotateY(-90deg)','rotateY(180deg)'],TO=[[0,0],[0,-90],[-90,0],[90,0],[0,90],[0,180]];
+function die(){return `<div class="cw"><div class="cube">${['4','08','048','0268','02468','023568'].map((P,f)=>`<div class="die" style="transform:${FT[f]} translateZ(45px)">${[0,1,2,3,4,5,6,7,8].map(i=>`<i class="${P.includes(i)?'on':''}"></i>`).join('')}</div>`).join('')}</div></div>`}
+function rollAnim(a,b,done){const o=document.createElement('div');o.className='ov';o.innerHTML=die()+die()+'<div class="tot"></div>';document.body.append(o);sfx.dados();
+o.querySelectorAll('.cube').forEach((c,i)=>{const[x,y]=TO[(i?b:a)-1],k=i?-1:1;c.animate([{transform:`translateY(-320px) rotateX(0deg) rotateY(0deg) rotateZ(0deg)`},{transform:`translateY(25px) rotateX(${x+540}deg) rotateY(${y+540*k}deg) rotateZ(${20*k}deg)`,offset:.55},{transform:`translateY(-30px) rotateX(${x+660}deg) rotateY(${y+660}deg) rotateZ(${-8*k}deg)`,offset:.75},{transform:`translateY(0) rotateX(${x+720}deg) rotateY(${y+720}deg) rotateZ(0deg)`}],{duration:1500,easing:'ease-out',fill:'forwards'})});
+setTimeout(()=>{const t=o.querySelector?.('.tot');if(t)t.textContent=a+b},1500);setTimeout(()=>{o.remove();done()},2400)}
 const RC=['#e7c3a8','#e9e0f2','#c5d6ee','#d9c0d0','#f0dc9a','#c3e2e0','#cfe3b4','#f3cdb0','#e4d6bc'];
 const fresh=()=>({moved:false,sug:false,dice:null,reach:null});
 function home(){let old;try{old=JSON.parse(localStorage.getItem(KEY2))}catch(e){}
-show(`<h1>Assassinato de Dom Augusto</h1><div class="f">🕵️🕯️🗝️</div><input id="nm" maxlength="14" placeholder="Seu nome"><input id="cd" maxlength="4" inputmode="numeric" placeholder="Código da sala" value="${location.hash.slice(1,5).replace(/\D/g,'')}">${btn('Entrar na sala',0,'p')}${btn('👑 Criar sala (este celular é o servidor)',1,'h')}${old?btn('Reabrir minha sala '+old.code,2):''}${btn('Como jogar',3)}`,
+show(`<h1>Assassinato de Dom Augusto</h1><div class="f"><span>🕵️</span><span>🕯️</span><span>🗝️</span></div><input id="nm" maxlength="14" placeholder="Seu nome"><input id="cd" maxlength="4" inputmode="numeric" placeholder="Código da sala" value="${location.hash.slice(1,5).replace(/\D/g,'')}">${btn('Entrar na sala',0,'p')}${btn('👑 Criar sala (este celular é o servidor)',1,'h')}${old?btn('Reabrir minha sala '+old.code,2):''}${btn('Como jogar',3)}`,
 ()=>{myName=clean(nm_.value);code=cd.value;if(code.length==4)join()},
 ()=>{myName=clean(nm_.value);code=String(1000+rnd(9000));L=[{id:myId,n:myName,s:null}];U={};G=null;open_()},
 ()=>{code=old.code;G=old.G;L=old.L;U={};open_()},rules);window.nm_=document.getElementById('nm')}
@@ -91,15 +101,16 @@ for(const[a,b]of[[r+1,c],[r-1,c],[r,c+1],[r,c-1]]){const k=key(a,b);if(free(a,b)
 const begin=from<0?[t.c]:D[from].filter(x=>free(...x));
 for(const s of begin){seen.add(key(...s));go(...s,from<0?n:n-1);seen.delete(key(...s))}return out}
 
-function board(){let h='<svg viewBox="0 0 180 210">';const re=G.turn.reach||{};
+function board(){let h='<svg viewBox="0 -8 180 222"><defs>'+S.map((x,i)=>`<radialGradient id="p${i}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${x[2]}"/><stop offset="1" stop-color="#140c04"/></radialGradient>`).join('')+'</defs>';const re=G.turn.reach||{};
 for(let r=0;r<21;r++)for(let c=0;c<18;c++)if(roomAt(r,c)<0&&!crime(r,c)){const on=re[key(r,c)];h+=`<rect x="${c*10}" y="${r*10}" width="10" height="10" fill="${on?'#6fd08c':(r+c)%2?'#a9834c':'#bd9860'}" stroke="#0f2a2e" stroke-width=".5" ${on?`class="on" data-a="0:${key(r,c)}"`:''}/>`}
-R.forEach((m,i)=>{const[nmx,ic,r,c,hh,ww]=m,on=re['r'+i];h+=`<g ${on?`class="on" data-a="0:r${i}"`:''}><rect x="${c*10}" y="${r*10}" width="${ww*10}" height="${hh*10}" rx="2" fill="${on?'#7ee0a0':RC[i]}" stroke="#3a2608" stroke-width="1.2"/><rect x="${c*10+2}" y="${r*10+2}" width="${ww*10-4}" height="${hh*10-4}" fill="none" stroke="#8a6a25" stroke-width=".5"/><text x="${c*10+ww*5}" y="${r*10+11}" font-size="10" text-anchor="middle">${ic}${PASS[i]!=null?'🕳️':''}</text><text x="${c*10+ww*5}" y="${r*10+19}" font-size="${nmx.length>9?5.5:7}" font-weight="700" text-anchor="middle" fill="#231a0c">${nmx}</text></g>`;
+R.forEach((m,i)=>{const[nmx,ic,r,c,hh,ww]=m,on=re['r'+i];h+=`<g ${on?`class="on" data-a="0:r${i}"`:''}><rect x="${c*10}" y="${r*10+4}" width="${ww*10}" height="${hh*10}" rx="2" fill="#6b4718" pointer-events="none"/><rect x="${c*10}" y="${r*10}" width="${ww*10}" height="${hh*10}" rx="2" fill="${on?'#7ee0a0':RC[i]}" stroke="#3a2608" stroke-width="1.2"/><rect x="${c*10+2}" y="${r*10+2}" width="${ww*10-4}" height="${hh*10-4}" fill="none" stroke="#8a6a25" stroke-width=".5"/><text x="${c*10+ww*5}" y="${r*10+11}" font-size="10" text-anchor="middle">${ic}${PASS[i]!=null?'🕳️':''}</text><text x="${c*10+ww*5}" y="${r*10+19}" font-size="${nmx.length>9?5.5:7}" font-weight="700" text-anchor="middle" fill="#231a0c">${nmx}</text></g>`;
 D[i].forEach(([a,b])=>{const x=b*10,y=a*10;let l=roomAt(a-1,b)==i?[x,y,x+10,y]:roomAt(a+1,b)==i?[x,y+10,x+10,y+10]:roomAt(a,b-1)==i?[x,y,x,y+10]:[x+10,y,x+10,y+10];h+=`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="#d6334a" stroke-width="3"/>`})});
-h+='<rect x="70" y="60" width="40" height="40" fill="#8e2433"/><text x="90" y="80" font-size="16" text-anchor="middle">⚰️</text><text x="90" y="94" font-size="6" fill="#fff" text-anchor="middle">Dom Augusto</text>';
-const cnt={};G.pos.forEach((q,i)=>{let x,y;if(q.c){x=q.c[1]*10+5;y=q.c[0]*10+5}else{const m=R[q.r],k=cnt[q.r]=(cnt[q.r]??-1)+1;x=m[3]*10+7+(k%3)*12;y=m[2]*10+26+(k/3|0)*(m[4]<4?0:10)}
-h+=`<g pointer-events="none"><ellipse cx="${x+1}" cy="${y+3}" rx="4.6" ry="2.6" opacity=".35"/><circle cx="${x}" cy="${y}" r="4.6" fill="${S[i][2]}" stroke="#1a1208" stroke-width="1"/><circle cx="${x-1.4}" cy="${y-1.5}" r="1.4" fill="#fff" opacity=".7"/>${i==me().s?`<circle cx="${x}" cy="${y}" r="6.5" fill="none" stroke="#fff" stroke-width="1.2"><animate attributeName="r" values="5.5;8;5.5" dur="1.2s" repeatCount="indefinite"/></circle>`:''}</g>`});
+h+='<rect x="70" y="64" width="40" height="40" fill="#3d0d16"/><rect x="70" y="60" width="40" height="40" fill="#8e2433"/><text x="90" y="80" font-size="16" text-anchor="middle">⚰️</text><text x="90" y="94" font-size="6" fill="#fff" text-anchor="middle">Dom Augusto</text>';
+const cnt={},P=[];G.pos.forEach((q,i)=>{let x,y;if(q.c){x=q.c[1]*10+5;y=q.c[0]*10+5}else{const m=R[q.r],k=cnt[q.r]=(cnt[q.r]??-1)+1;x=m[3]*10+7+(k%3)*12;y=m[2]*10+26+(k/3|0)*(m[4]<4?0:10)}
+P.push([y,`<g pointer-events="none"><ellipse cx="${x+2.5}" cy="${y+2}" rx="6" ry="2.6" opacity=".35"/>${i==me().s?`<ellipse cx="${x}" cy="${y+1.5}" rx="7" ry="3.8" fill="none" stroke="#ffe27a" stroke-width="1.3"><animate attributeName="rx" values="5.5;8.5;5.5" dur="1.2s" repeatCount="indefinite"/></ellipse>`:''}<g fill="url(#p${i})" stroke="#140c04" stroke-width=".4"><ellipse cx="${x}" cy="${y+1}" rx="4.8" ry="2.5"/><path d="M${x-3.8} ${y+1}Q${x-1} ${y-4} ${x-1.8} ${y-8}L${x+1.8} ${y-8}Q${x+1} ${y-4} ${x+3.8} ${y+1}Z"/><circle cx="${x}" cy="${y-10}" r="3.4"/></g></g>`])});
+h+=P.sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join('');
 const wn={};G.w.forEach((r,i)=>{const m=R[r],k=wn[r]=(wn[r]??-1)+1,[dx,dy]=[[1,8],[31,8],[1,29],[31,29],[9,8],[23,8]][k];h+=`<text x="${m[3]*10+dx}" y="${m[2]*10+dy}" font-size="7" pointer-events="none">${W[i][1]}</text>`});
-return h+'</svg>'}
+return `<div class="tw"><div class="tb">${h}</svg></div></div><button class="z" data-z="1">🔄 Alternar 3D / visto de cima</button>`}
 
 function view(id){const u=U[id]||(U[id]={}),set=m=>{u.m=m;u.sel=[null,null,null];sync()};
 if(!G){const l=L.find(x=>x.id==id),ok=L.length>=3&&L.every(x=>x.s!=null);
